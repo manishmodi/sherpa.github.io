@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;background:#fff}
+input,textarea,select,button{font-family:inherit}
+::selection{background:#15B86B;color:#0E1626}
+@keyframes scFade{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+
+<div style="position:relative;color:#15213D;background:#fff;min-height:100vh;overflow-x:hidden">
+
+  <!-- ============ HEADER ============ -->
+  <header style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.92);backdrop-filter:saturate(140%) blur(8px);border-bottom:1px solid #E6E9EF">
+    <div style="max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px);height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+      <button onClick="{{ goHome }}" style="background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center">
+        <img src="assets/sherpa_logo.png" alt="Sherpa Mobility" style="height:30px;display:block"/>
+      </button>
+
+      <sc-if value="{{ showDesktopNav }}" hint-placeholder-val="{{ true }}">
+        <nav style="display:flex;align-items:center;gap:30px">
+          <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="7">
+            <button onClick="{{ item.onClick }}" style="position:relative;background:none;border:none;cursor:pointer;font-family:'Manrope',sans-serif;font-size:14.5px;font-weight:600;color:#243049;padding:6px 1px;letter-spacing:.005em" style-hover="color:#0FA45F">
+              {{ item.label }}
+              <sc-if value="{{ item.active }}" hint-placeholder-val="{{ true }}">
+                <span style="position:absolute;left:0;right:0;bottom:-5px;height:2px;background:#15B86B;border-radius:2px"></span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </nav>
+        <div style="display:flex;align-items:center;gap:12px">
+          <button onClick="{{ goRiders }}" style="background:none;border:1.5px solid #C9CFDB;color:#15213D;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;padding:11px 18px;border-radius:6px" style-hover="border-color:#15213D">Apply as Rider</button>
+          <button onClick="{{ goPartners }}" style="background:#15B86B;border:none;color:#0E1626;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14px;padding:11px 18px;border-radius:6px" style-hover="background:#13A45A">Partner With Us</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showMobileNav }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ toggleMenu }}" aria-label="Menu" style="background:none;border:1.5px solid #E0E4EC;border-radius:7px;width:42px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer">
+          <span style="display:block;width:18px;height:2px;background:#15213D;border-radius:2px"></span>
+          <span style="display:block;width:18px;height:2px;background:#15213D;border-radius:2px"></span>
+          <span style="display:block;width:18px;height:2px;background:#15213D;border-radius:2px"></span>
+        </button>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;top:74px;left:0;right:0;background:#fff;border-bottom:1px solid #E6E9EF;box-shadow:0 24px 40px rgba(14,22,38,.12);padding:14px clamp(18px,5vw,48px) 22px">
+        <nav style="display:flex;flex-direction:column">
+          <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="7">
+            <button onClick="{{ item.onClick }}" style="text-align:left;background:none;border:none;border-bottom:1px solid #F0F2F6;cursor:pointer;font-family:'Manrope',sans-serif;font-size:16px;font-weight:600;color:#15213D;padding:15px 2px">{{ item.label }}</button>
+          </sc-for>
+        </nav>
+        <div style="display:flex;gap:12px;margin-top:18px">
+          <button onClick="{{ goRiders }}" style="flex:1;background:none;border:1.5px solid #C9CFDB;color:#15213D;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14.5px;padding:13px;border-radius:6px">Apply as Rider</button>
+          <button onClick="{{ goPartners }}" style="flex:1;background:#15B86B;border:none;color:#0E1626;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;padding:13px;border-radius:6px">Partner With Us</button>
+        </div>
+      </div>
+    </sc-if>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <sc-if value="{{ pHome }}" hint-placeholder-val="{{ true }}">
+  <main data-screen-label="Home" style="animation:scFade .5s ease both">
+
+    <!-- HERO -->
+    <section style="position:relative;background:#0E1626;color:#fff;overflow:hidden;padding:clamp(76px,12vw,138px) 0 clamp(60px,8vw,96px)">
+      <div style="position:absolute;inset:0;pointer-events:none">
+        <svg width="100%" height="100%" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;display:block">
+          <defs><radialGradient id="hg" cx="74%" cy="14%" r="62%"><stop offset="0%" stop-color="#22335A" stop-opacity=".6"/><stop offset="100%" stop-color="#0E1626" stop-opacity="0"/></radialGradient></defs>
+          <rect width="1440" height="720" fill="url(#hg)"/>
+          <polygon points="0,720 0,452 232,300 470,430 690,250 922,420 1162,262 1440,398 1440,720" fill="#16223F"/>
+          <polygon points="0,720 0,558 262,440 520,540 762,420 1010,540 1262,440 1440,520 1440,720" fill="#1B2A48"/>
+          <polyline points="0,452 232,300 470,430 690,250 922,420 1162,262 1440,398" fill="none" stroke="#15B86B" stroke-width="2.5" opacity=".92"/>
+        </svg>
+      </div>
+      <div style="position:relative;max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="display:inline-flex;align-items:center;gap:9px;margin-bottom:26px">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="none"><path d="M0.5 10.5L6 3.5L8.4 6L11.8 0.5L16.5 10.5Z" fill="#15B86B"/></svg>
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;letter-spacing:.26em;color:#5FE0A6;text-transform:uppercase">Built to move</span>
+        </div>
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(38px,6.6vw,80px);line-height:1.03;letter-spacing:-.02em;margin:0 0 24px;max-width:16ch">Professional riders.<br><span style="color:#15B86B">Reliable</span> fleet management.</h1>
+        <p style="font-size:clamp(16px,1.5vw,20px);line-height:1.6;color:rgba(255,255,255,.74);max-width:62ch;margin:0 0 36px">Sherpa Mobility is a professional fleet management and mobility solutions company in Nepal — focused on managed riders, EV two-wheeler fleets, and last-mile delivery operations for the platforms that keep the country moving.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:46px">
+          <button onClick="{{ goPartners }}" style="background:#15B86B;border:none;color:#0E1626;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px;padding:16px 28px;border-radius:7px;display:inline-flex;align-items:center;gap:10px" style-hover="background:#22C878">Partner With Us <span style="font-size:18px;line-height:1">&rarr;</span></button>
+          <button onClick="{{ goRiders }}" style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.28);color:#fff;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15.5px;padding:16px 28px;border-radius:7px" style-hover="background:rgba(255,255,255,.13)">Apply as Rider</button>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:13px;padding:11px 18px;background:rgba(21,184,107,.1);border:1px solid rgba(21,184,107,.32);border-radius:40px">
+          <span style="width:8px;height:8px;border-radius:50%;background:#15B86B;box-shadow:0 0 0 4px rgba(21,184,107,.2)"></span>
+          <span style="font-size:14px;font-weight:600;color:#CFF3E2">Official Fleet Partner for <span style="color:#fff">Yango Foods</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPABILITY STRIP -->
+    <section style="background:#0B1120;border-top:1px solid rgba(255,255,255,.07)">
+      <div style="max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="display:flex;flex-wrap:wrap;align-items:stretch">
+          <sc-for list="{{ capabilities }}" as="cap" hint-placeholder-count="4">
+            <div style="flex:1 1 200px;padding:26px 22px;border-right:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:11px">
+              <svg width="15" height="9" viewBox="0 0 15 9" fill="none" style="flex:none"><path d="M0.5 8.5L5.5 2.5L7.7 4.8L10.8 0.5L14.5 8.5Z" fill="#15B86B"/></svg>
+              <span style="color:#C7CEDC;font-weight:600;font-size:14.5px">{{ cap }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTRO STATEMENT -->
+    <section style="padding:clamp(66px,9vw,118px) 0;background:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="display:inline-flex;align-items:center;gap:9px;margin-bottom:26px">
+          <svg width="15" height="9" viewBox="0 0 15 9" fill="none"><path d="M0.5 8.5L5.5 2.5L7.7 4.8L10.8 0.5L14.5 8.5Z" fill="#15B86B"/></svg>
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">Who we are</span>
+        </div>
+        <p style="font-family:'Space Grotesk',sans-serif;font-weight:400;font-size:clamp(24px,3.3vw,40px);line-height:1.32;letter-spacing:-.01em;color:#15213D;margin:0;text-wrap:pretty">We support food delivery platforms, aggregators, courier companies, and logistics operators with <span style="color:#0FA45F;font-weight:600">reliable riders</span> and professionally managed fleet operations — from onboarding to daily uptime.</p>
+        <button onClick="{{ goAbout }}" style="margin-top:34px;background:none;border:none;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15.5px;color:#15213D;display:inline-flex;align-items:center;gap:9px;padding:0" style-hover="gap:14px">More about Sherpa <span style="color:#15B86B">&rarr;</span></button>
+      </div>
+    </section>
+
+    <!-- WHAT WE DO -->
+    <section style="padding:clamp(66px,9vw,116px) 0;background:#F5F6F8;border-top:1px solid #ECEEF2">
+      <div style="max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="max-width:680px;margin-bottom:54px">
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">What we do</span>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(28px,4.2vw,50px);line-height:1.06;letter-spacing:-.02em;color:#15213D;margin:16px 0 0">The full fleet, managed end to end.</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
+          <sc-for list="{{ whatWeDo }}" as="w" hint-placeholder-count="5">
+            <div style="background:#fff;border:1px solid #E6E9EF;border-radius:12px;padding:30px 28px;display:flex;flex-direction:column" style-hover="border-color:#15B86B;box-shadow:0 14px 30px rgba(14,22,38,.07)">
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;color:#15B86B;letter-spacing:.04em">{{ w.num }}</span>
+              <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;color:#15213D;margin:12px 0 12px;line-height:1.18">{{ w.title }}</h3>
+              <p style="font-size:15px;line-height:1.6;color:#5C6678;margin:0">{{ w.desc }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS BAND -->
+    <section style="position:relative;background:#0E1626;color:#fff;overflow:hidden;padding:clamp(62px,8vw,100px) 0">
+      <svg width="420" height="220" viewBox="0 0 120 60" fill="none" style="position:absolute;right:-20px;bottom:-10px;opacity:.5"><path d="M2 56 L40 18 L52 30 L74 8 L118 56 Z" fill="none" stroke="#1F3056" stroke-width="2"/></svg>
+      <div style="position:relative;max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="max-width:640px;margin-bottom:50px">
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">Why Sherpa</span>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(26px,3.8vw,44px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 0">Trust, strength, dependability.</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+          <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+            <div style="border-top:2px solid #15B86B;padding:22px 4px 0">
+              <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(30px,3.4vw,42px);color:#fff;letter-spacing:-.01em">{{ s.k }}</div>
+              <p style="font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.66);margin:12px 0 0">{{ s.v }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- SERVICES TEASER -->
+    <section style="padding:clamp(66px,9vw,116px) 0;background:#fff">
+      <div style="max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:46px">
+          <div style="max-width:560px">
+            <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">Services</span>
+            <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(28px,4.2vw,50px);line-height:1.06;letter-spacing:-.02em;color:#15213D;margin:16px 0 0">Built for platforms that can't slow down.</h2>
+          </div>
+          <button onClick="{{ goServices }}" style="background:none;border:1.5px solid #C9CFDB;color:#15213D;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;padding:13px 22px;border-radius:7px;flex:none" style-hover="border-color:#15213D">All services &rarr;</button>
+        </div>
+        <div style="border-top:1px solid #E6E9EF">
+          <sc-for list="{{ services }}" as="sv" hint-placeholder-count="5">
+            <button onClick="{{ goServices }}" style="width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #E6E9EF;cursor:pointer;display:flex;align-items:baseline;gap:clamp(16px,3vw,42px);padding:26px 6px" style-hover="background:#F8F9FB">
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;color:#15B86B;flex:none;width:34px">{{ sv.num }}</span>
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(18px,2.2vw,26px);color:#15213D;flex:1;min-width:200px;letter-spacing:-.01em">{{ sv.title }}</span>
+              <span style="font-size:15px;color:#5C6678;line-height:1.5;flex:2;min-width:220px">{{ sv.desc }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- DUAL CTA -->
+    <section style="padding:0 0 clamp(66px,9vw,110px);background:#fff">
+      <div style="max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">
+          <div style="background:#0E1626;border-radius:16px;padding:clamp(34px,4vw,52px);color:#fff;position:relative;overflow:hidden">
+            <svg width="180" height="100" viewBox="0 0 120 60" style="position:absolute;right:-8px;top:-8px;opacity:.35"><path d="M2 56 L40 18 L52 30 L74 8 L118 56 Z" fill="none" stroke="#2A3C63" stroke-width="2.5"/></svg>
+            <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;letter-spacing:.22em;color:#5FE0A6;text-transform:uppercase">For riders</span>
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,2.8vw,32px);margin:14px 0 12px;line-height:1.12">Build your career as a professional rider.</h3>
+            <p style="font-size:15.5px;line-height:1.6;color:rgba(255,255,255,.7);margin:0 0 26px">Regular earnings, EV scooter support, training, and a fleet team behind you.</p>
+            <button onClick="{{ goRiders }}" style="background:#15B86B;border:none;color:#0E1626;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;padding:14px 24px;border-radius:7px" style-hover="background:#22C878">Apply as Rider &rarr;</button>
+          </div>
+          <div style="background:#15B86B;border-radius:16px;padding:clamp(34px,4vw,52px);color:#0E1626;position:relative;overflow:hidden">
+            <svg width="180" height="100" viewBox="0 0 120 60" style="position:absolute;right:-8px;top:-8px;opacity:.4"><path d="M2 56 L40 18 L52 30 L74 8 L118 56 Z" fill="none" stroke="#0E1626" stroke-width="2.5"/></svg>
+            <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;letter-spacing:.22em;color:#0B4F30;text-transform:uppercase">For business partners</span>
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,2.8vw,32px);margin:14px 0 12px;line-height:1.12">Need riders or fleet support at scale?</h3>
+            <p style="font-size:15.5px;line-height:1.6;color:rgba(14,22,38,.72);margin:0 0 26px">Verified riders, managed EV fleets, and professional operations — ready to scale with you.</p>
+            <button onClick="{{ goPartners }}" style="background:#0E1626;border:none;color:#fff;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;padding:14px 24px;border-radius:7px" style-hover="background:#1B2A48">Partner With Us &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ============ ABOUT ============ -->
+  <sc-if value="{{ pAbout }}" hint-placeholder-val="{{ false }}">
+  <main data-screen-label="About" style="animation:scFade .5s ease both">
+    <section style="position:relative;background:#0E1626;color:#fff;overflow:hidden;padding:clamp(64px,9vw,112px) 0">
+      <svg width="100%" height="100%" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0"><polygon points="0,460 0,300 320,200 640,300 940,180 1240,290 1440,220 1440,460" fill="#15223F"/><polyline points="0,300 320,200 640,300 940,180 1240,290 1440,220" fill="none" stroke="#15B86B" stroke-width="2" opacity=".55"/></svg>
+      <div style="position:relative;max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">About us</span>
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(34px,5.6vw,66px);line-height:1.04;letter-spacing:-.02em;margin:18px 0 22px;max-width:18ch">Nepal's most reliable mobility workforce.</h1>
+        <p style="font-size:clamp(16px,1.5vw,20px);line-height:1.6;color:rgba(255,255,255,.74);max-width:62ch;margin:0">Sherpa Mobility Pvt. Ltd. was founded with a clear mission: to build a professional, dependable delivery workforce that businesses can scale with confidence.</p>
+      </div>
+    </section>
+
+    <section style="padding:clamp(60px,8vw,104px) 0;background:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(32px,5vw,72px);align-items:center">
+        <div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">The name</span>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(26px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em;color:#15213D;margin:14px 0 20px">Inspired by trust, strength, and dependability.</h2>
+          <p style="font-size:16px;line-height:1.68;color:#5C6678;margin:0 0 16px">The Sherpa name carries a reputation for guiding the toughest journeys with reliability and skill. We carry that same standard into mobility — providing structured fleet management for companies that need scalable, dependable delivery operations.</p>
+          <p style="font-size:16px;line-height:1.68;color:#5C6678;margin:0">From rider onboarding and verification to scooter allocation, training, monitoring, maintenance, and daily operations, Sherpa Mobility manages the full fleet lifecycle.</p>
+        </div>
+        <div style="background:#0E1626;border-radius:16px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:280px">
+          <svg width="62%" viewBox="0 0 120 70" fill="none"><path d="M4 62 L42 20 L56 33 L80 6 L116 62 Z" fill="none" stroke="#15B86B" stroke-width="2.4"/><path d="M4 62 L42 20 L56 33 L80 6 L116 62 Z" fill="#15B86B" fill-opacity=".08"/></svg>
+          <span style="position:absolute;bottom:26px;font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:.34em;font-size:14px;color:rgba(255,255,255,.8)">SHERPA</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:clamp(60px,8vw,104px) 0;background:#F5F6F8;border-top:1px solid #ECEEF2">
+      <div style="max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">The full lifecycle</span>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(26px,3.6vw,42px);line-height:1.08;letter-spacing:-.02em;color:#15213D;margin:14px 0 44px">We manage every step, so you don't have to.</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px">
+          <sc-for list="{{ lifecycle }}" as="l" hint-placeholder-count="6">
+            <div style="background:#fff;border:1px solid #E6E9EF;border-radius:12px;padding:24px 22px">
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;color:#15B86B">{{ l.n }}</span>
+              <p style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;color:#15213D;margin:12px 0 0;line-height:1.25">{{ l.label }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:clamp(60px,8vw,104px) 0;background:#fff">
+      <div style="max-width:980px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="background:#0E1626;border-radius:18px;padding:clamp(36px,5vw,64px);color:#fff;position:relative;overflow:hidden">
+          <svg width="220" height="120" viewBox="0 0 120 60" style="position:absolute;right:-10px;bottom:-12px;opacity:.4"><path d="M2 56 L40 18 L52 30 L74 8 L118 56 Z" fill="none" stroke="#2A3C63" stroke-width="2.5"/></svg>
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">Leadership</span>
+          <p style="font-family:'Space Grotesk',sans-serif;font-weight:400;font-size:clamp(20px,2.6vw,30px);line-height:1.4;letter-spacing:-.01em;margin:20px 0 0;max-width:30ch">A team of young, tech-driven entrepreneurs with over <span style="color:#15B86B;font-weight:600">15 years</span> of combined industry experience.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ============ SERVICES ============ -->
+  <sc-if value="{{ pServices }}" hint-placeholder-val="{{ false }}">
+  <main data-screen-label="Services" style="animation:scFade .5s ease both">
+    <section style="position:relative;background:#0E1626;color:#fff;overflow:hidden;padding:clamp(64px,9vw,112px) 0">
+      <svg width="100%" height="100%" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0"><polygon points="0,460 0,300 320,200 640,300 940,180 1240,290 1440,220 1440,460" fill="#15223F"/><polyline points="0,300 320,200 640,300 940,180 1240,290 1440,220" fill="none" stroke="#15B86B" stroke-width="2" opacity=".55"/></svg>
+      <div style="position:relative;max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">Services</span>
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(34px,5.6vw,66px);line-height:1.04;letter-spacing:-.02em;margin:18px 0 22px;max-width:16ch">Fleet solutions for every operation.</h1>
+        <p style="font-size:clamp(16px,1.5vw,20px);line-height:1.6;color:rgba(255,255,255,.74);max-width:60ch;margin:0">Whatever you move, we keep the riders, the scooters, and the operations running.</p>
+      </div>
+    </section>
+
+    <section style="padding:clamp(40px,6vw,80px) 0 clamp(60px,8vw,104px);background:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <sc-for list="{{ services }}" as="sv" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid #E6E9EF;padding:clamp(30px,4vw,50px) 0">
+            <div style="display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,56px);align-items:flex-start">
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(34px,4vw,54px);color:#E6E9EF;line-height:.9;flex:none;letter-spacing:-.02em">{{ sv.num }}</span>
+              <div style="flex:1;min-width:240px">
+                <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(22px,2.8vw,32px);color:#15213D;margin:0 0 14px;letter-spacing:-.01em">{{ sv.title }}</h2>
+                <p style="font-size:16.5px;line-height:1.65;color:#5C6678;margin:0;max-width:60ch">{{ sv.desc }}</p>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="padding:0 0 clamp(66px,9vw,110px);background:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="background:#F5F6F8;border:1px solid #ECEEF2;border-radius:16px;padding:clamp(34px,4vw,56px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px">
+          <div style="max-width:48ch">
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(22px,2.6vw,30px);color:#15213D;margin:0 0 10px;letter-spacing:-.01em">Looking for managed riders or fleet support?</h3>
+            <p style="font-size:16px;color:#5C6678;margin:0;line-height:1.6">Tell us about your operation and we'll put a fleet plan together.</p>
+          </div>
+          <button onClick="{{ goPartners }}" style="background:#15B86B;border:none;color:#0E1626;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px;padding:16px 28px;border-radius:7px;flex:none" style-hover="background:#13A45A">Partner With Us &rarr;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ============ RIDERS ============ -->
+  <sc-if value="{{ pRiders }}" hint-placeholder-val="{{ false }}">
+  <main data-screen-label="For Riders" style="animation:scFade .5s ease both">
+    <section style="position:relative;background:#0E1626;color:#fff;overflow:hidden;padding:clamp(64px,9vw,112px) 0">
+      <svg width="100%" height="100%" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0"><polygon points="0,460 0,300 320,200 640,300 940,180 1240,290 1440,220 1440,460" fill="#15223F"/><polyline points="0,300 320,200 640,300 940,180 1240,290 1440,220" fill="none" stroke="#15B86B" stroke-width="2" opacity=".55"/></svg>
+      <div style="position:relative;max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">For riders</span>
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(34px,5.6vw,66px);line-height:1.04;letter-spacing:-.02em;margin:18px 0 22px;max-width:16ch">Join Sherpa Mobility.</h1>
+        <p style="font-size:clamp(16px,1.5vw,20px);line-height:1.6;color:rgba(255,255,255,.74);max-width:58ch;margin:0">Build your career as a professional rider — with training, EV scooter support, and a team behind every delivery.</p>
+      </div>
+    </section>
+
+    <section style="padding:clamp(60px,8vw,100px) 0;background:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(28px,5vw,56px)">
+        <div>
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">Requirements</span>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,3vw,34px);color:#15213D;margin:14px 0 24px;letter-spacing:-.01em">What you'll need</h2>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ requirements }}" as="r" hint-placeholder-count="6">
+              <div style="display:flex;gap:13px;align-items:flex-start">
+                <svg width="15" height="9" viewBox="0 0 15 9" fill="none" style="flex:none;margin-top:7px"><path d="M0.5 8.5L5.5 2.5L7.7 4.8L10.8 0.5L14.5 8.5Z" fill="#15B86B"/></svg>
+                <span style="font-size:16px;color:#3A4458;line-height:1.5">{{ r }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="background:#F5F6F8;border:1px solid #ECEEF2;border-radius:16px;padding:clamp(28px,3.5vw,40px)">
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">Benefits</span>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,3vw,34px);color:#15213D;margin:14px 0 24px;letter-spacing:-.01em">What you'll get</h2>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ benefits }}" as="b" hint-placeholder-count="6">
+              <div style="display:flex;gap:13px;align-items:flex-start">
+                <svg width="15" height="9" viewBox="0 0 15 9" fill="none" style="flex:none;margin-top:7px"><path d="M0.5 8.5L5.5 2.5L7.7 4.8L10.8 0.5L14.5 8.5Z" fill="#15B86B"/></svg>
+                <span style="font-size:16px;color:#3A4458;line-height:1.5">{{ b }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:clamp(60px,8vw,100px) 0;background:#0E1626;color:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">Onboarding process</span>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,3.4vw,40px);margin:14px 0 44px;letter-spacing:-.02em">Seven steps to your first delivery.</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">
+          <sc-for list="{{ onboarding }}" as="o" hint-placeholder-count="7">
+            <div style="border-top:2px solid rgba(21,184,107,.4);padding:18px 4px 0">
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:20px;color:#15B86B">{{ o.n }}</span>
+              <p style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15.5px;margin:10px 0 0;line-height:1.3;color:#E8ECF3">{{ o.label }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section id="rider-apply" style="padding:clamp(60px,8vw,104px) 0;background:#F5F6F8">
+      <div style="max-width:720px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="text-align:center;margin-bottom:36px">
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">Apply now</span>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(26px,3.6vw,42px);color:#15213D;margin:14px 0 0;letter-spacing:-.02em">Start your application</h2>
+        </div>
+        <sc-if value="{{ riderSent }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px solid #BFE8D2;border-radius:14px;padding:40px;text-align:center">
+            <div style="width:54px;height:54px;border-radius:50%;background:#15B86B;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:26px;color:#fff">&checkmark;</div>
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#15213D;margin:0 0 10px">Application received</h3>
+            <p style="font-size:15.5px;color:#5C6678;line-height:1.6;margin:0">Thanks for applying to Sherpa Mobility. Our onboarding team will reach out to verify your documents and schedule next steps.</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{ riderNotSent }}" hint-placeholder-val="{{ true }}">
+          <form onSubmit="{{ submitRider }}" style="background:#fff;border:1px solid #E6E9EF;border-radius:14px;padding:clamp(26px,3.5vw,40px)">
+            <div style="margin-bottom:18px">
+              <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px;letter-spacing:.01em">Full name</label>
+              <input value="{{ rider.name }}" onChange="{{ onRName }}" placeholder="Your name" style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none" style-focus="border-color:#15B86B"/>
+              <sc-if value="{{ riderErrors.name }}" hint-placeholder-val="{{ false }}"><div style="color:#D14343;font-size:12.5px;margin-top:6px">{{ riderErrors.name }}</div></sc-if>
+            </div>
+            <div style="margin-bottom:18px">
+              <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px;letter-spacing:.01em">Phone / WhatsApp</label>
+              <input value="{{ rider.phone }}" onChange="{{ onRPhone }}" placeholder="+977 ..." style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none" style-focus="border-color:#15B86B"/>
+              <sc-if value="{{ riderErrors.phone }}" hint-placeholder-val="{{ false }}"><div style="color:#D14343;font-size:12.5px;margin-top:6px">{{ riderErrors.phone }}</div></sc-if>
+            </div>
+            <div style="margin-bottom:18px">
+              <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px;letter-spacing:.01em">Location <span style="color:#9AA3B2;font-weight:500">(optional)</span></label>
+              <input value="{{ rider.location }}" onChange="{{ onRLoc }}" placeholder="e.g. Lalitpur, Kathmandu" style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none" style-focus="border-color:#15B86B"/>
+            </div>
+            <div style="margin-bottom:26px">
+              <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px;letter-spacing:.01em">Do you have a valid two-wheeler license?</label>
+              <select value="{{ rider.license }}" onChange="{{ onRLicense }}" style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none;background:#fff" style-focus="border-color:#15B86B">
+                <option value="">Select an option</option>
+                <option value="yes">Yes, I have a valid license</option>
+                <option value="no">Not yet</option>
+                <option value="soon">Applying soon</option>
+              </select>
+              <sc-if value="{{ riderErrors.license }}" hint-placeholder-val="{{ false }}"><div style="color:#D14343;font-size:12.5px;margin-top:6px">{{ riderErrors.license }}</div></sc-if>
+            </div>
+            <button type="submit" style="width:100%;background:#15B86B;border:none;color:#0E1626;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;padding:16px;border-radius:7px" style-hover="background:#13A45A">Submit application</button>
+          </form>
+        </sc-if>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ============ PARTNERS ============ -->
+  <sc-if value="{{ pPartners }}" hint-placeholder-val="{{ false }}">
+  <main data-screen-label="For Partners" style="animation:scFade .5s ease both">
+    <section style="position:relative;background:#0E1626;color:#fff;overflow:hidden;padding:clamp(64px,9vw,112px) 0">
+      <svg width="100%" height="100%" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0"><polygon points="0,460 0,300 320,200 640,300 940,180 1240,290 1440,220 1440,460" fill="#15223F"/><polyline points="0,300 320,200 640,300 940,180 1240,290 1440,220" fill="none" stroke="#15B86B" stroke-width="2" opacity=".55"/></svg>
+      <div style="position:relative;max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">For business partners</span>
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(34px,5.6vw,66px);line-height:1.04;letter-spacing:-.02em;margin:18px 0 22px;max-width:18ch">Need riders or fleet support?</h1>
+        <p style="font-size:clamp(16px,1.5vw,20px);line-height:1.6;color:rgba(255,255,255,.74);max-width:60ch;margin:0">Sherpa Mobility provides professional fleet management for companies that need reliable two-wheeler delivery operations.</p>
+      </div>
+    </section>
+
+    <section style="padding:clamp(60px,8vw,100px) 0;background:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">We work with</span>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,3.4vw,40px);color:#15213D;margin:14px 0 36px;letter-spacing:-.02em">Built for the businesses that deliver.</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+          <sc-for list="{{ workWith }}" as="w" hint-placeholder-count="8">
+            <div style="background:#F5F6F8;border:1px solid #ECEEF2;border-radius:10px;padding:18px 20px;display:flex;align-items:center;gap:12px" style-hover="border-color:#15B86B">
+              <svg width="15" height="9" viewBox="0 0 15 9" fill="none" style="flex:none"><path d="M0.5 8.5L5.5 2.5L7.7 4.8L10.8 0.5L14.5 8.5Z" fill="#15B86B"/></svg>
+              <span style="font-size:15.5px;font-weight:600;color:#15213D">{{ w }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:clamp(60px,8vw,100px) 0;background:#F5F6F8;border-top:1px solid #ECEEF2">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">Why partner with Sherpa</span>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,3.4vw,40px);color:#15213D;margin:14px 0 36px;letter-spacing:-.02em">A managed fleet, without the overhead.</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+          <sc-for list="{{ whyPartner }}" as="w" hint-placeholder-count="7">
+            <div style="background:#fff;border:1px solid #E6E9EF;border-radius:12px;padding:26px 24px;display:flex;gap:13px;align-items:flex-start" style-hover="box-shadow:0 12px 26px rgba(14,22,38,.07)">
+              <svg width="15" height="9" viewBox="0 0 15 9" fill="none" style="flex:none;margin-top:7px"><path d="M0.5 8.5L5.5 2.5L7.7 4.8L10.8 0.5L14.5 8.5Z" fill="#15B86B"/></svg>
+              <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;color:#15213D;line-height:1.3">{{ w }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:clamp(60px,8vw,104px) 0;background:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <div style="background:#0E1626;border-radius:18px;padding:clamp(36px,5vw,64px);color:#fff;position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px">
+          <svg width="240" height="130" viewBox="0 0 120 60" style="position:absolute;right:-12px;bottom:-14px;opacity:.4"><path d="M2 56 L40 18 L52 30 L74 8 L118 56 Z" fill="none" stroke="#2A3C63" stroke-width="2.5"/></svg>
+          <div style="position:relative;max-width:46ch">
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,3vw,34px);margin:0 0 12px;letter-spacing:-.01em">Let's build your fleet.</h3>
+            <p style="font-size:16px;color:rgba(255,255,255,.72);margin:0;line-height:1.6">Tell us your delivery volume and coverage. We'll handle the riders, scooters, and operations.</p>
+          </div>
+          <button onClick="{{ goContact }}" style="position:relative;background:#15B86B;border:none;color:#0E1626;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px;padding:16px 28px;border-radius:7px;flex:none" style-hover="background:#22C878">Contact our team &rarr;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ============ CAREERS ============ -->
+  <sc-if value="{{ pCareers }}" hint-placeholder-val="{{ false }}">
+  <main data-screen-label="Careers" style="animation:scFade .5s ease both">
+    <section style="position:relative;background:#0E1626;color:#fff;overflow:hidden;padding:clamp(64px,9vw,112px) 0">
+      <svg width="100%" height="100%" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0"><polygon points="0,460 0,300 320,200 640,300 940,180 1240,290 1440,220 1440,460" fill="#15223F"/><polyline points="0,300 320,200 640,300 940,180 1240,290 1440,220" fill="none" stroke="#15B86B" stroke-width="2" opacity=".55"/></svg>
+      <div style="position:relative;max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">Careers</span>
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(34px,5.6vw,66px);line-height:1.04;letter-spacing:-.02em;margin:18px 0 22px">We're hiring.</h1>
+        <p style="font-size:clamp(16px,1.5vw,20px);line-height:1.6;color:rgba(255,255,255,.74);max-width:56ch;margin:0">Sherpa Mobility is growing its riders and operations team. Find your role and grow with us.</p>
+      </div>
+    </section>
+
+    <section style="padding:clamp(50px,7vw,90px) 0 clamp(60px,8vw,104px);background:#fff">
+      <div style="max-width:900px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#0FA45F;text-transform:uppercase">Open roles</span>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(24px,3.2vw,36px);color:#15213D;margin:14px 0 30px;letter-spacing:-.02em">Current openings</h2>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <sc-for list="{{ openRoles }}" as="role" hint-placeholder-count="6">
+            <div style="background:#fff;border:1px solid #E6E9EF;border-radius:12px;padding:22px 26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px" style-hover="border-color:#15B86B;box-shadow:0 10px 22px rgba(14,22,38,.06)">
+              <div style="display:flex;align-items:center;gap:14px">
+                <svg width="16" height="10" viewBox="0 0 16 10" fill="none" style="flex:none"><path d="M0.5 9.5L6 3L8.4 5.4L11.6 0.5L15.5 9.5Z" fill="#15B86B"/></svg>
+                <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(17px,2vw,21px);color:#15213D">{{ role }}</span>
+              </div>
+              <button onClick="{{ goContact }}" style="background:none;border:1.5px solid #C9CFDB;color:#15213D;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;padding:10px 20px;border-radius:6px;flex:none" style-hover="border-color:#15213D;background:#F5F6F8">Apply &rarr;</button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top:34px;background:#F5F6F8;border:1px solid #ECEEF2;border-radius:12px;padding:26px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px">
+          <p style="font-size:15.5px;color:#5C6678;margin:0;line-height:1.55">Don't see your role? We're always looking for great people.</p>
+          <button onClick="{{ goContact }}" style="background:#0E1626;border:none;color:#fff;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;padding:13px 24px;border-radius:7px;flex:none" style-hover="background:#1B2A48">Get in touch</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ============ CONTACT ============ -->
+  <sc-if value="{{ pContact }}" hint-placeholder-val="{{ false }}">
+  <main data-screen-label="Contact" style="animation:scFade .5s ease both">
+    <section style="position:relative;background:#0E1626;color:#fff;overflow:hidden;padding:clamp(60px,8vw,100px) 0 clamp(40px,5vw,64px)">
+      <svg width="100%" height="100%" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0"><polygon points="0,400 0,260 320,170 640,260 940,150 1240,250 1440,190 1440,400" fill="#15223F"/></svg>
+      <div style="position:relative;max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:.24em;color:#5FE0A6;text-transform:uppercase">Get in touch</span>
+        <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.04;letter-spacing:-.02em;margin:18px 0 0">Contact us.</h1>
+      </div>
+    </section>
+
+    <section style="padding:clamp(50px,7vw,92px) 0 clamp(60px,8vw,104px);background:#fff">
+      <div style="max-width:1100px;margin:0 auto;padding:0 clamp(18px,5vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(32px,5vw,64px)">
+        <div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#15213D;margin:0 0 6px">Sherpa Mobility Pvt. Ltd.</h2>
+          <p style="font-size:15.5px;color:#5C6678;margin:0 0 30px">Professional Riders. Reliable Fleet Management.</p>
+          <sc-for list="{{ contactInfo }}" as="ci" hint-placeholder-count="5">
+            <div style="border-top:1px solid #E6E9EF;padding:16px 0">
+              <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:.18em;color:#9AA3B2;text-transform:uppercase;margin-bottom:5px">{{ ci.label }}</div>
+              <div style="font-size:16px;color:#15213D;font-weight:600">{{ ci.value }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div>
+          <sc-if value="{{ contactSent }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff;border:1px solid #BFE8D2;border-radius:14px;padding:40px;text-align:center">
+              <div style="width:54px;height:54px;border-radius:50%;background:#15B86B;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:26px;color:#fff">&checkmark;</div>
+              <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#15213D;margin:0 0 10px">Message sent</h3>
+              <p style="font-size:15.5px;color:#5C6678;line-height:1.6;margin:0">Thanks for reaching out. Our team will get back to you shortly.</p>
+            </div>
+          </sc-if>
+          <sc-if value="{{ contactNotSent }}" hint-placeholder-val="{{ true }}">
+            <form onSubmit="{{ submitContact }}" style="background:#F5F6F8;border:1px solid #ECEEF2;border-radius:14px;padding:clamp(26px,3.5vw,38px)">
+              <div style="margin-bottom:18px">
+                <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px">Full name</label>
+                <input value="{{ contact.name }}" onChange="{{ onCName }}" placeholder="Your name" style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none;background:#fff" style-focus="border-color:#15B86B"/>
+                <sc-if value="{{ contactErrors.name }}" hint-placeholder-val="{{ false }}"><div style="color:#D14343;font-size:12.5px;margin-top:6px">{{ contactErrors.name }}</div></sc-if>
+              </div>
+              <div style="margin-bottom:18px">
+                <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px">Email</label>
+                <input value="{{ contact.email }}" onChange="{{ onCEmail }}" placeholder="you@company.com" style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none;background:#fff" style-focus="border-color:#15B86B"/>
+                <sc-if value="{{ contactErrors.email }}" hint-placeholder-val="{{ false }}"><div style="color:#D14343;font-size:12.5px;margin-top:6px">{{ contactErrors.email }}</div></sc-if>
+              </div>
+              <div style="margin-bottom:18px">
+                <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px">Organization <span style="color:#9AA3B2;font-weight:500">(optional)</span></label>
+                <input value="{{ contact.org }}" onChange="{{ onCOrg }}" placeholder="Company name" style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none;background:#fff" style-focus="border-color:#15B86B"/>
+              </div>
+              <div style="margin-bottom:18px">
+                <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px">I am a...</label>
+                <select value="{{ contact.role }}" onChange="{{ onCRole }}" style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none;background:#fff" style-focus="border-color:#15B86B">
+                  <option value="Business partner">Business partner</option>
+                  <option value="Rider applicant">Rider applicant</option>
+                  <option value="Courier / logistics">Courier / logistics</option>
+                  <option value="General enquiry">General enquiry</option>
+                </select>
+              </div>
+              <div style="margin-bottom:26px">
+                <label style="display:block;font-size:13px;font-weight:600;color:#15213D;margin-bottom:7px">Message</label>
+                <textarea value="{{ contact.message }}" onChange="{{ onCMsg }}" placeholder="How can we help?" rows="4" style="width:100%;padding:13px 15px;border:1.5px solid #E6E9EF;border-radius:7px;font-size:15px;color:#15213D;outline:none;background:#fff;resize:vertical;font-family:'Manrope',sans-serif" style-focus="border-color:#15B86B"></textarea>
+                <sc-if value="{{ contactErrors.message }}" hint-placeholder-val="{{ false }}"><div style="color:#D14343;font-size:12.5px;margin-top:6px">{{ contactErrors.message }}</div></sc-if>
+              </div>
+              <button type="submit" style="width:100%;background:#15B86B;border:none;color:#0E1626;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;padding:16px;border-radius:7px" style-hover="background:#13A45A">Send message</button>
+            </form>
+          </sc-if>
+        </div>
+      </div>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ============ FOOTER ============ -->
+  <footer style="background:#0B1120;color:#fff;padding:clamp(56px,7vw,84px) 0 36px">
+    <div style="max-width:1200px;margin:0 auto;padding:0 clamp(18px,5vw,48px)">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:40px 24px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.1)">
+        <div style="grid-column:1/-1;max-width:340px">
+          <img src="assets/sherpa_logo_white.png" alt="Sherpa Mobility" style="height:34px;display:block;margin-bottom:18px"/>
+          <p style="font-size:14.5px;line-height:1.6;color:rgba(255,255,255,.6);margin:0">Professional fleet management and mobility solutions for Nepal's delivery economy.</p>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;letter-spacing:.18em;color:#5FE0A6;text-transform:uppercase;margin-bottom:16px">Company</div>
+          <sc-for list="{{ footCompany }}" as="f" hint-placeholder-count="3">
+            <button onClick="{{ f.onClick }}" style="display:block;background:none;border:none;cursor:pointer;color:rgba(255,255,255,.72);font-family:'Manrope',sans-serif;font-size:15px;padding:6px 0;text-align:left" style-hover="color:#fff">{{ f.label }}</button>
+          </sc-for>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;letter-spacing:.18em;color:#5FE0A6;text-transform:uppercase;margin-bottom:16px">Get involved</div>
+          <sc-for list="{{ footInvolved }}" as="f" hint-placeholder-count="3">
+            <button onClick="{{ f.onClick }}" style="display:block;background:none;border:none;cursor:pointer;color:rgba(255,255,255,.72);font-family:'Manrope',sans-serif;font-size:15px;padding:6px 0;text-align:left" style-hover="color:#fff">{{ f.label }}</button>
+          </sc-for>
+        </div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12px;letter-spacing:.18em;color:#5FE0A6;text-transform:uppercase;margin-bottom:16px">Contact</div>
+          <p style="font-size:14.5px;color:rgba(255,255,255,.72);margin:0 0 8px;line-height:1.5">Lalitpur, Nepal</p>
+          <p style="font-size:14.5px;color:rgba(255,255,255,.72);margin:0 0 8px;line-height:1.5">info@sherpamobility.com</p>
+          <p style="font-size:14.5px;color:rgba(255,255,255,.72);margin:0;line-height:1.5">+977-XXXXXXXXXX</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding-top:26px">
+        <span style="font-size:13px;color:rgba(255,255,255,.45)">&copy; {{ year }} Sherpa Mobility Pvt. Ltd. All Rights Reserved.</span>
+        <span style="font-size:12.5px;color:rgba(255,255,255,.4);letter-spacing:.04em">Fleet Management &middot; Yango Foods Partner &middot; EV Operations &middot; Last-Mile Delivery</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    page: 'home', menuOpen: false, vw: 1280,
+    contact: { name: '', email: '', org: '', role: 'Business partner', message: '' },
+    contactErrors: { name: '', email: '', message: '' }, contactSent: false,
+    rider: { name: '', phone: '', location: '', license: '' },
+    riderErrors: { name: '', phone: '', license: '' }, riderSent: false
+  };
+
+  componentDidMount() {
+    this._r = () => this.setState({ vw: window.innerWidth });
+    window.addEventListener('resize', this._r);
+    this.setState({ vw: window.innerWidth });
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this._r); }
+
+  go(p) {
+    this.setState({ page: p, menuOpen: false });
+    try { window.scrollTo(0, 0); } catch (e) {}
+    try { if (document.scrollingElement) document.scrollingElement.scrollTop = 0; } catch (e) {}
+  }
+  setField(form, field, val) { this.setState(s => ({ [form]: { ...s[form], [field]: val } })); }
+
+  submitContact(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const c = this.state.contact;
+    const er = { name: '', email: '', message: '' };
+    if (!c.name.trim()) er.name = 'Please enter your name';
+    if (!/^\S+@\S+\.\S+$/.test(c.email)) er.email = 'Enter a valid email address';
+    if (!c.message.trim()) er.message = 'Tell us how we can help';
+    if (er.name || er.email || er.message) { this.setState({ contactErrors: er }); return; }
+    this.setState({ contactErrors: { name: '', email: '', message: '' }, contactSent: true });
+  }
+  submitRider(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const r = this.state.rider;
+    const er = { name: '', phone: '', license: '' };
+    if (!r.name.trim()) er.name = 'Please enter your name';
+    if (!/^[0-9+\-\s]{7,}$/.test(r.phone)) er.phone = 'Enter a valid phone number';
+    if (!r.license) er.license = 'Please select an option';
+    if (er.name || er.phone || er.license) { this.setState({ riderErrors: er }); return; }
+    this.setState({ riderErrors: { name: '', phone: '', license: '' }, riderSent: true });
+  }
+
+  renderVals() {
+    const page = this.state.page;
+    const isMobile = (this.state.vw || 1280) < 1000;
+    const mk = (p, label) => ({ label, page: p, active: page === p, onClick: () => this.go(p) });
+    const navItems = [mk('home', 'Home'), mk('about', 'About'), mk('services', 'Services'), mk('riders', 'For Riders'), mk('partners', 'For Partners'), mk('careers', 'Careers'), mk('contact', 'Contact')];
+
+    const whatWeDo = [
+      { num: '01', title: 'Fleet Management', desc: 'Riders, scooters, maintenance, charging, attendance, and performance — daily operations managed under one roof.' },
+      { num: '02', title: 'Yango Foods Operations', desc: 'Official fleet partner for Yango Foods, supporting rider onboarding and delivery fleet operations.' },
+      { num: '03', title: 'Rider Management', desc: 'We recruit, verify, train, and manage professional riders with valid two-wheeler licenses.' },
+      { num: '04', title: 'EV Two-Wheeler Fleet', desc: 'We operate and manage electric two-wheeler fleets for delivery, courier, and last-mile mobility.' },
+      { num: '05', title: 'Last-Mile Delivery', desc: 'Support for food delivery, courier, e-commerce, retail, and corporate delivery requirements.' }
+    ];
+    const services = [
+      { num: '01', title: 'Aggregator Fleet Management', desc: 'For food delivery and ride-sharing platforms requiring reliable riders and managed two-wheeler fleets.' },
+      { num: '02', title: 'Rider Hiring & Onboarding', desc: 'We hire riders with valid two-wheeler licenses and provide training, verification, and performance monitoring.' },
+      { num: '03', title: 'EV Scooter Operations', desc: 'We manage scooter allocation, charging, maintenance, tracking, and uptime.' },
+      { num: '04', title: 'Courier & Logistics Support', desc: 'Delivery rider support for courier companies, e-commerce businesses, and retail brands.' },
+      { num: '05', title: 'Corporate Delivery Solutions', desc: 'Dedicated rider and fleet support for restaurants, cloud kitchens, offices, and businesses.' }
+    ];
+    const requirements = ['Valid two-wheeler driving license', 'Citizenship document', 'Smartphone', 'Basic route knowledge', 'Professional attitude', 'Willingness to work with aggregator platforms'];
+    const benefits = ['Regular earning opportunity', 'Performance incentives', 'Professional training', 'EV scooter support', 'Fleet support team', 'Growth opportunity'];
+    const onboarding = ['Submit application', 'Document verification', 'Interview', 'Training', 'Scooter allocation', 'Platform onboarding', 'Start earning'].map((label, i) => ({ n: String(i + 1).padStart(2, '0'), label }));
+    const workWith = ['Food delivery platforms', 'Aggregators', 'Courier companies', 'E-commerce businesses', 'Restaurants', 'Cloud kitchens', 'Logistics operators', 'Corporate clients'];
+    const whyPartner = ['Verified riders', 'Managed fleet operations', 'EV scooter support', 'Performance monitoring', 'Maintenance support', 'Scalable operations', 'Professional management team'];
+    const openRoles = ['Delivery Riders', 'Fleet Supervisors', 'Rider Onboarding Officers', 'Operations Coordinators', 'Service Technicians', 'Admin & Accounts Support'];
+    const lifecycle = ['Onboarding & verification', 'Scooter allocation', 'Training', 'Monitoring', 'Maintenance', 'Daily operations'].map((label, i) => ({ n: String(i + 1).padStart(2, '0'), label }));
+    const stats = [
+      { k: '15+ yrs', v: 'Combined industry experience across the leadership team.' },
+      { k: 'Yango', v: 'Official fleet partner for Yango Foods in Nepal.' },
+      { k: 'EV-first', v: 'Electric two-wheeler fleets built for clean last-mile.' },
+      { k: 'End-to-end', v: 'Full fleet lifecycle managed under one roof.' }
+    ];
+    const capabilities = ['Professional Riders', 'Managed EV Fleets', 'Last-Mile Delivery', 'Aggregator Support'];
+    const contactInfo = [
+      { label: 'Office', value: 'Lalitpur, Nepal' },
+      { label: 'General', value: 'info@sherpamobility.com' },
+      { label: 'Partnerships', value: 'partnerships@sherpamobility.com' },
+      { label: 'Rider applications', value: 'riders@sherpamobility.com' },
+      { label: 'Phone / WhatsApp', value: '+977-XXXXXXXXXX' }
+    ];
+    const footCompany = [
+      { label: 'About', onClick: () => this.go('about') },
+      { label: 'Services', onClick: () => this.go('services') },
+      { label: 'Careers', onClick: () => this.go('careers') }
+    ];
+    const footInvolved = [
+      { label: 'For Riders', onClick: () => this.go('riders') },
+      { label: 'For Partners', onClick: () => this.go('partners') },
+      { label: 'Contact', onClick: () => this.go('contact') }
+    ];
+
+    return {
+      page, isMobile,
+      showDesktopNav: !isMobile, showMobileNav: isMobile,
+      menuOpen: this.state.menuOpen,
+      toggleMenu: () => this.setState(s => ({ menuOpen: !s.menuOpen })),
+      navItems,
+      goHome: () => this.go('home'), goAbout: () => this.go('about'), goServices: () => this.go('services'),
+      goRiders: () => this.go('riders'), goPartners: () => this.go('partners'), goCareers: () => this.go('careers'), goContact: () => this.go('contact'),
+      pHome: page === 'home', pAbout: page === 'about', pServices: page === 'services', pRiders: page === 'riders', pPartners: page === 'partners', pCareers: page === 'careers', pContact: page === 'contact',
+      whatWeDo, services, requirements, benefits, onboarding, workWith, whyPartner, openRoles, lifecycle, stats, capabilities, contactInfo, footCompany, footInvolved,
+      contact: this.state.contact, contactErrors: this.state.contactErrors, contactSent: this.state.contactSent, contactNotSent: !this.state.contactSent,
+      onCName: e => this.setField('contact', 'name', e.target.value),
+      onCEmail: e => this.setField('contact', 'email', e.target.value),
+      onCOrg: e => this.setField('contact', 'org', e.target.value),
+      onCRole: e => this.setField('contact', 'role', e.target.value),
+      onCMsg: e => this.setField('contact', 'message', e.target.value),
+      submitContact: e => this.submitContact(e),
+      rider: this.state.rider, riderErrors: this.state.riderErrors, riderSent: this.state.riderSent, riderNotSent: !this.state.riderSent,
+      onRName: e => this.setField('rider', 'name', e.target.value),
+      onRPhone: e => this.setField('rider', 'phone', e.target.value),
+      onRLoc: e => this.setField('rider', 'location', e.target.value),
+      onRLicense: e => this.setField('rider', 'license', e.target.value),
+      submitRider: e => this.submitRider(e),
+      year: 2026
+    };
+  }
+}
+</script>
+</body>
+</html>
